@@ -14,4 +14,4 @@ const one=s=>s.size===1?[...s][0]:0,fee=one(found.fee);
 let amt=one(found.main);if(!found.main.size)amt=one(found.other)||(!found.other.size&&one(found.total)&&!found.fee.size?one(found.total):0);
 return{amt,fee,date:dates.size===1?[...dates][0]:''}}
 async function shrink(file){const b=await createImageBitmap(file),s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
-async function readText(img){const p=new URL('ocr/',location.href).href;const w=await Tesseract.createWorker('ind',1,{workerPath:p+'worker.min.js',corePath:p,langPath:p,workerBlobURL:false,cacheMethod:'none'});try{return(await w.recognize(img)).data.text}finally{await w.terminate()}}
+async function readText(img){const p=new URL('./',location.href).href;const w=await Tesseract.createWorker('ind',1,{workerPath:p+'worker.min.js',corePath:p,langPath:p,workerBlobURL:false,cacheMethod:'none'});try{return(await w.recognize(img)).data.text}finally{await w.terminate()}}
