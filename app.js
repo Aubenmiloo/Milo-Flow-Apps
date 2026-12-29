@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),T={in:'Pemasukan',out:'Pengeluaran',tr:'Transfer antar rekening',modal:'MODAL ke Fractals',tfin:'TF Masuk',tfout:'TF Keluar'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
-const tgl=d=>d.split('-').reverse().join('/'),rp=n=>(n<0?'−':'')+'Rp '+Math.abs(n).toLocaleString('id-ID'),num=s=>Number(String(s).replace(/\D/g,''));
+const tgl=d=>d.split('-').reverse().join('/'),rp=n=>(n<0?'−':'')+'Rp'+Math.abs(n).toLocaleString('id-ID'),num=s=>Number(String(s).replace(/\D/g,''));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cats=(k,a)=>a.map(n=>({id:uid(),kind:k,name:n,arch:false}));
 let D={acc:[],tx:[],cat:[...cats('in',['Gaji','Ambilan Fractals','Lainnya']),...cats('out',['Makan & minum','Transportasi','Kesehatan','Rumah & kebutuhan harian','Internet & komunikasi','Langganan digital','Keluarga, sosial & donasi','Belajar & hobi','Gadget & peralatan','Cicilan & paylater','Biaya bank & transaksi','Umrah & Haji','Lainnya'])]};
@@ -16,15 +16,26 @@ const bycat=l=>{const m={};for(const t of l){if(t.type==='out')m[t.cat]=(m[t.cat
 const opt=(l,sel,first)=>(first?`<option value="">${first}</option>`:'')+l.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
 const types=(sel,first)=>opt(Object.entries(T).map(([id,name])=>({id,name})),sel,first);
 const line=(a,b,c='',x='')=>`<div class="l ${c}" ${x}><span>${a}</span><b>${b}</b></div>`;
-const range=()=>`Dari<input type="date" id="from" value="${from}">Sampai<input type="date" id="to" value="${to}">`;
+const range=()=>`<div class="range"><label>Dari<input type="date" id="from" value="${from}"></label><label>Sampai<input type="date" id="to" value="${to}"></label></div>`;
 const catsFor=(type,sel)=>opt(D.cat.filter(c=>c.kind===type&&(!c.arch||c.id===sel)),sel,'Pilih kategori');
 const row=(t={})=>`<fieldset class="row"><input class="amt" inputmode="numeric" placeholder="Jumlah (Rp)" value="${t.amt||''}"><select class="cat"></select><input class="note" placeholder="Catatan (opsional)" value="${esc(t.note||'')}"></fieldset>`;
+let bulan=today().slice(0,7),hide=localStorage.getItem('hide')==='1';
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const akhir=m=>m+'-'+String(new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate()).padStart(2,'0');
+const IC={in:'M17 7L7 17M7 8v9h9',tfin:'M17 7L7 17M7 8v9h9',out:'M7 3v7a3 3 0 006 0V3M10 3v18M18 21V3c-3 2-3 8 0 10',tfout:'M7 17L17 7M8 7h9v9',tr:'M4 8h15l-4-4M20 16H5l4 4',modal:'M3 8h18v12H3zM9 8V5h6v3M3 13h18'};
+function txrow(t){const plus=t.type==='in'||t.type==='tfin',sign=plus?'+':t.type==='tr'?'':'−',name=t.type==='modal'?'Fractals<em class="tag">MODAL</em>':esc(C(t.cat).name||T[t.type]);
+return`<div class="l" data-id="${t.id}"><span class="ic ${t.type}">${svg(IC[t.type])}</span><span><strong>${name}</strong><small>${esc(A(t.acc).name)}${t.to?' → '+esc(A(t.to).name):''} · ${new Date(t.date).toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'})}</small></span><b class="${plus?'plus':''}">${sign}${rp(t.amt)}</b></div>`}
 const views={
-Dashboard(){const l=period(),end=to>today()?today():to;
-return range()+line('Total pemasukan',rp(sum(l,'in')),'in')+line('Total pengeluaran',rp(sum(l,'out')),'out')+line('Saldo gabungan per '+tgl(end),rp(D.acc.reduce((s,a)=>s+bal(a,end),0)))
-+'<h3>Pengeluaran per kategori</h3>'+bycat(l).map(([c,v])=>line(esc(C(c).name||'Biaya admin'),rp(v),'',`data-cat="${c}"`)).join('')
-+'<h3>Saldo akun</h3>'+D.acc.map(a=>line(esc(a.name),rp(bal(a,end)))).join('')
-+'<h3>Fractals</h3>'+[['modal','Modal ke Fractals'],['tfin','TF Masuk'],['tfout','TF Keluar']].map(([k,n])=>line(n,rp(sum(l,k)),k)).join('')},
+Dashboard(){const l=D.tx.filter(t=>t.date.startsWith(bulan)).sort((a,b)=>b.date.localeCompare(a.date)),end=akhir(bulan)>today()?today():akhir(bulan),m=v=>hide?'Rp••••••':rp(v);
+return`<div class="brand">Arus<i></i></div><h1>Ringkasan<br>keuangan</h1><input type="month" class="month" id="bulan" aria-label="Bulan" value="${bulan}">
+<div class="hero">Saldo gabungan<div class="saldo">${m(D.acc.reduce((s,a)=>s+bal(a,end),0))}</div><button class="eye" data-go="eye" aria-label="Sembunyikan saldo">${svg('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6')}</button><div class="two"><div>Pemasukan pribadi<b class="plus">${m(sum(l,'in'))}</b></div><div>Pengeluaran pribadi<b>${m(sum(l,'out'))}</b></div></div></div>
+<div class="quick"><button data-go="catat">${svg('M12 5v14M5 12h14')}Catat transaksi</button><button data-go="unggah">${svg('M4 4h16v10M4 4v16h9M7 15l4-5 4 4M18 22v-6M15 19l3-3 3 3')}Unggah bukti</button><button data-go="transfer">${svg(IC.tr)}Transfer akun</button></div>
+<div class="head"><h3>Transaksi terakhir</h3><button data-go="histori">Lihat histori</button></div>${l.length?`<div class="card">${l.slice(0,4).map(txrow).join('')}</div>`:'<small>Belum ada transaksi. Mulai dari Akun, lalu Catat transaksi.</small>'}`},
+Laporan(){const l=period(),box=x=>x?`<div class="card">${x}</div>`:'<small>Belum ada data.</small>';
+return range()+line('Pemasukan pribadi',rp(sum(l,'in')))+line('Pengeluaran pribadi',rp(sum(l,'out')))
++'<h3>Pengeluaran per kategori</h3>'+box(bycat(l).map(([c,v])=>line(esc(C(c).name||'Biaya admin'),rp(v)+' ›','',`data-cat="${c}"`)).join(''))
++'<h3>Saldo akun per '+tgl(to)+'</h3>'+box(D.acc.map(a=>line(esc(a.name),rp(bal(a,to)))).join(''))
++'<h3>Fractals</h3>'+box([['modal','MODAL ke Fractals'],['tfin','TF Masuk'],['tfout','TF Keluar']].map(([k,n])=>line(n,rp(sum(l,k)))).join(''))+'<button id="xl">Ekspor Excel</button>'},
 'Input Manual'(){if(!D.acc.length)return'Buat akun dulu di Pengaturan.';const t=D.tx.find(x=>x.id===edit)||{type:'out',date:today()};
 return`<button id="manual">Input Manual</button><label>Scan Bukti Transfer<input type="file" accept="image/*" id="scan"></label><p id="msg"></p>Tanggal<input type="date" id="date" value="${t.date}">Jenis<select id="type">${types(t.type)}</select>Akun (sumber / tujuan dana)<select id="acc">${opt(D.acc,t.acc)}</select><div id="trf">Ke akun<select id="dest">${opt(D.acc,t.to)}</select>Biaya admin<input id="fee" inputmode="numeric" value="${t.fee||''}"></div><div id="rows">${row(t)}</div>${edit?'':'<button id="more">+ Tambah baris</button>'}<label>Lampirkan bukti (opsional)<input type="file" accept="image/*" id="att"></label><img id="pv" style="max-width:100%" src="${t.img||''}" ${t.img?'':'hidden'}><button id="save">Simpan</button>`},
 Histori(){const l=period().filter(t=>(!F.acc||t.acc===F.acc||t.to===F.acc)&&(!F.type||t.type===F.type)&&(!F.cat||t.cat===F.cat||(t.fee&&C(F.cat).name==='Biaya bank & transaksi')));
@@ -36,7 +47,8 @@ Pengaturan(){return'<h3>Akun baru</h3><input id="an" placeholder="Nama akun"><se
 +D.cat.map(c=>`<div class="l"><span>${esc(c.name)}<small>${T[c.kind]}${c.arch?' · diarsipkan':''}</small></span><span><button data-ren="${c.id}">Ubah</button><button data-arc="${c.id}">${c.arch?'Aktifkan':'Arsipkan'}</button></span></div>`).join('')
 +'<h3>Ekspor & cadangan</h3>'+range()+'<button id="xl">Ekspor Excel</button><button id="bk">Cadangkan data</button>Pulihkan dari cadangan<input type="file" id="rs" accept=".json">'}};
 function sync(){const t=$('#type');if(!t)return;$('#trf').hidden=t.value!=='tr';const need=t.value==='in'||t.value==='out';document.querySelectorAll('.cat').forEach(s=>{const v=s.value||D.tx.find(x=>x.id===edit)?.cat;s.innerHTML=catsFor(t.value,v);s.hidden=!need})}
-function render(){$('#h').textContent=page;$('#v').innerHTML=views[page]();$('nav').innerHTML=[['Dashboard','Dashboard'],['Input Manual','Tambah Transaksi'],['Histori','Histori'],['Pengaturan','Pengaturan']].map(([p,n])=>`<button data-p="${p}">${n}</button>`).join('');sync()}
+function render(){$('#h').textContent={Dashboard:'','Input Manual':'Tambah Transaksi',Pengaturan:'Akun'}[page]??page;$('#h').hidden=page==='Dashboard';$('#v').innerHTML=views[page]();
+$('nav').innerHTML=[['Dashboard','Beranda','M3 11l9-8 9 8M5 10v10h14V10'],['Histori','Histori','M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],['Input Manual','Tambah','M12 5v14M5 12h14'],['Laporan','Laporan','M11 3a9 9 0 1010 10H11zM15 3v6h6a8 8 0 00-6-6'],['Pengaturan','Akun','M3 6h18v14H3zM15 11h6v5h-6z']].map(([p,n,d])=>`<button data-p="${p}" ${p===page?'aria-current="page"':''}>${svg(d)}${n}</button>`).join('');sync()}
 async function store(){const d=$('#date').value,type=$('#type').value,acc=$('#acc').value,dest=type==='tr'?$('#dest').value:null;
 const l=[...document.querySelectorAll('.row')].map(r=>({id:edit||uid(),date:d,type,acc,to:dest,fee:type==='tr'?num($('#fee').value):0,amt:num(r.querySelector('.amt').value),cat:type==='in'||type==='out'?r.querySelector('.cat').value:'',note:r.querySelector('.note').value})).filter(t=>t.amt);
 if(!d||!l.length||l.some(t=>(type==='in'||type==='out')&&!t.cat))return alert('Lengkapi tanggal, jumlah, dan kategori.');
@@ -50,6 +62,7 @@ add('Transaksi',[['Tanggal','Jenis','Kategori','Akun','Ke akun','Jumlah','Biaya 
 add('Rekap Kategori',[['Kategori','Jenis','Jumlah'],...D.cat.map(c=>[c.name,T[c.kind],c.kind==='out'?(Object.fromEntries(bycat(l))[c.id]||0):l.reduce((s,t)=>s+(t.cat===c.id?t.amt:0),0)]),...['modal','tfin','tfout'].map(k=>[T[k],T[k],sum(l,k)])]);
 add('Saldo Akun',[['Akun','Jenis','Saldo awal','Mulai','Per tanggal','Saldo'],...D.acc.map(a=>[a.name,a.type,a.open,date(a.start),date(to),bal(a,to)])]);XLSX.writeFile(wb,`arus-kas_${from}_${to}.xlsx`)}
 document.onclick=async e=>{const el=e.target.closest('button,[data-cat],[data-id],[data-a]');if(!el)return;const d=el.dataset,id=el.id;
+if(d.go){if(d.go==='eye'){hide=!hide;localStorage.setItem('hide',hide?'1':'0')}else if(d.go==='histori'){from=bulan+'-01';to=akhir(bulan);F={acc:'',type:'',cat:''};page='Histori'}else{edit=null;pic=null;page='Input Manual';render();if(d.go==='unggah')$('#scan')?.click();if(d.go==='transfer'&&$('#type')){$('#type').value='tr';sync()}return}return render()}
 if(d.p){page=d.p;edit=null;pic=null}else if(id==='manual'){edit=null;pic=null}else if(d.cat){F={acc:'',type:'',cat:d.cat};page='Histori'}
 else if(d.id){pic=null;edit=d.id;page='Input Manual';render();const b=document.createElement('button');b.id='del';b.textContent='Hapus transaksi';return $('#v').append(b)}
 else if(id==='more'){$('#rows').insertAdjacentHTML('beforeend',row());return sync()}
@@ -65,6 +78,7 @@ else if(id==='bk'){const a=document.createElement('a');a.href=URL.createObjectUR
 else return;render()};
 document.onchange=async e=>{const el=e.target;
 if(el.id==='type')return sync();
+if(el.id==='bulan'){if(el.value)bulan=el.value;return render()}
 if((el.id==='scan'||el.id==='att')&&el.files[0]){const f=el.files[0],msg=$('#msg'),btn=$('#save');btn.disabled=true;try{const img=await shrink(f);if(!msg.isConnected)return;pic={img,file:f.name};$('#pv').src=img;$('#pv').hidden=false;
 if(el.id==='scan'){msg.textContent='Membaca bukti…';const x=parseReceipt(await readText(img));if(!msg.isConnected)return;$('.amt').value=x.amt||'';$('#date').value=x.date;$('#fee').value=x.fee||'';
 msg.textContent='Draf, periksa sebelum simpan.'+(x.amt?'':' ⚠ Jumlah belum pasti, isi manual.')+(x.date?'':' ⚠ Tanggal belum pasti, isi manual.')+(x.fee?' Biaya admin terbaca '+rp(x.fee)+' (dipakai untuk jenis Transfer).':'')}}catch{msg.textContent='⚠ Gambar tidak terbaca, isi manual.'}finally{btn.disabled=false}return}

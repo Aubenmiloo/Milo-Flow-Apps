@@ -1,9 +1,30 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14506e"><link rel="manifest" href="manifest.json"><title>Arus Kas</title>
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.json"><title>Arus</title>
 <style>
-body{margin:0 auto;max-width:640px;padding:12px 12px 90px;font:16px system-ui,sans-serif;background:#f2f5f6;color:#17252e}
-input,select,button{font:inherit;box-sizing:border-box;width:100%;padding:11px;margin:4px 0;border:1px solid #bcc9d0;border-radius:6px;background:#fff;color:inherit}
-button{background:#14506e;color:#fff}nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;padding:4px}nav button{margin:2px;font-size:13px}
-.l{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ccd6db}b{white-space:nowrap}small{display:block;color:#566}
-fieldset{border:1px solid #bcc9d0;margin:6px 0}.in{color:#19704a}.out{color:#a83232}.modal{color:#6d3bb0}.tfin{color:#0a6f80}.tfout{color:#95570a}
+:root{--p:#0b5cd5;--line:#cfd7e6;--mute:#4c566a}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:480px;padding:20px 20px 110px;font:15px/1.4 system-ui,sans-serif;background:#fff;color:#0c0f14;font-variant-numeric:tabular-nums}
+h1{font-size:34px;line-height:1.1;margin:28px 0 14px}h2{font-size:22px;margin:4px 0 16px}h3{font-size:19px;margin:22px 0 10px}
+input,select,button{font:inherit;box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;margin:4px 0 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit}
+button{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand{font-size:28px;font-weight:800}.brand i{display:inline-block;width:7px;height:7px;background:var(--p);vertical-align:top;margin:6px 0 0 1px}
+.month{width:auto;font-weight:700;display:block;margin-left:auto}
+.hero{background:#eef4fd;border:1px solid var(--line);border-radius:22px;padding:18px;position:relative}.hero .saldo{font-size:34px;font-weight:800;margin:2px 0 14px}
+.eye{position:absolute;right:16px;top:30px;width:48px;background:#fff;color:var(--p);border-color:var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:12px}.two b{display:block;font-size:18px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.quick button{background:#fff;color:#0c0f14;border-color:var(--line);border-radius:16px;font-size:13px;min-height:82px;padding:8px 2px}.quick svg{display:block;margin:0 auto 6px;color:var(--p)}
+.head{display:flex;justify-content:space-between;align-items:center}.head button{width:auto;background:none;border:0;color:var(--p);padding:0;margin:12px 0 0}
+.card{border:1px solid var(--line);border-radius:18px;padding:0 14px}.card .l:last-child{border:0}
+.l{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 0;border-bottom:1px solid var(--line)}.l>span:not(.ic){flex:1;min-width:0}
+.l button{width:auto;min-height:40px;margin:0 0 0 4px;padding:6px 10px;font-size:13px;background:#eef4fd;border:0;color:var(--p)}
+.ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#e3eefd;color:var(--p)}.ic.modal{background:#fdecd0;color:#8a4b06}
+.tag{font-size:11px;font-weight:800;background:#fdecd0;color:#8a4b06;border-radius:8px;padding:2px 8px;margin-left:6px}
+b{white-space:nowrap}small{display:block;color:var(--mute);font-size:13px}.plus{color:var(--p)}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:1px solid var(--line);border-radius:16px;margin:8px 0;padding:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#fff;border-top:1px solid var(--line);padding:8px 4px env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:96px;margin:0;padding:2px 0;background:none;border:0;color:var(--mute);font-size:12px}
+nav svg{display:block;margin:0 auto 4px;width:28px;height:28px;padding:4px 10px;box-sizing:content-box;border-radius:12px}
+nav [aria-current]{color:var(--p)}nav [data-p="Input Manual"]{color:var(--p)}nav [data-p="Input Manual"] svg{background:var(--p);color:#fff}
 </style><h2 id="h"></h2><div id="v"></div><nav></nav><p id="st"><small>Menyiapkan mode offline…</small></p>
 <script src="xlsx.js"></script><script src="tesseract.min.js"></script><script src="ocr.js"></script><script src="app.js"></script></html>
